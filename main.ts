@@ -1,42 +1,36 @@
-// Adulthood, Reviewed in One Sentence — entry program.
-//
-// Writes a single one-sentence product review of being an adult to
-// $MAKEFUN_OUTPUT_DIR/entry.txt. Node stdlib only.
+// Adulthood, reviewed in one sentence — entry 2.
+// A tiny Node program: it drops a single one-line store-style review
+// of grown-up life into the file the grader expects.
 
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-// The review itself: one sentence, single line, no trailing newline.
+// The review itself: one sentence, plain text, no links, no line breaks.
 const REVIEW =
-  "Would not recommend: the free trial ends at eighteen, the subscription renews monthly, and sleep is now a paid add-on.";
+  "One star: the laundry never ends, the fridge judges my choices, and the group chat just wants to know when I'm coming home.";
 
-// Self-check against the entry gate before writing anything.
-if (REVIEW.length < 1 || REVIEW.length > 160) {
-  throw new Error(`review is ${REVIEW.length} chars, gate wants 1-160`);
-}
-if (REVIEW.includes("\n") || REVIEW.trim() !== REVIEW) {
-  throw new Error("review must be a single line with no surrounding whitespace");
-}
-if (REVIEW.split(/\s+/).length > 25) {
-  throw new Error("review exceeds 25 words");
-}
-
+// The grader hands us the destination through this variable.
+// Refuse to guess a fallback location: writing anywhere else would
+// put the entry where nobody looks for it.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// Resolve our own location for reference only; output goes to the env dir.
-const here = dirname(fileURLToPath(import.meta.url));
-void here;
-
+// Make sure the destination folder exists; never remove it, never
+// touch its own permissions (it may belong to the grader's user).
 mkdirSync(outDir, { recursive: true });
 
+// Resolve the target next to nothing else: one file, one sentence.
 const target = join(outDir, "entry.txt");
+
+// Write exactly the sentence, with no trailing newline, so the file
+// holds one line and nothing more.
 writeFileSync(target, REVIEW, "utf8");
+
+// Let the grader read it: best-effort permission fix on the file only.
 try {
   chmodSync(target, 0o644);
 } catch {
-  // File permissions are best-effort; the content is what matters.
+  // If the filesystem refuses, the file is still written; carry on.
 }
